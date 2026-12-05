@@ -1,0 +1,151 @@
+<p-card>
+  <p-toolbar styleClass="mb-3">
+    <ng-template #start>
+      <h2 class="titulo"><i class="pi pi-box"></i> Produtos</h2>
+    </ng-template>
+    <ng-template #end>
+      <div class="acoes">
+        <p-button label="Nova categoria" icon="pi pi-tags" severity="secondary" [outlined]="true" (onClick)="novaCategoria()" />
+        <p-button label="Novo produto" icon="pi pi-plus" (onClick)="novoProduto()" />
+      </div>
+    </ng-template>
+  </p-toolbar>
+
+  <p-table
+    [value]="produtos()"
+    [loading]="carregando()"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[5, 10, 20]"
+    dataKey="id"
+    stripedRows
+  >
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="nome">Nome <p-sortIcon field="nome" /></th>
+        <th>Categoria</th>
+        <th pSortableColumn="preco">Preço <p-sortIcon field="preco" /></th>
+        <th pSortableColumn="estoque">Estoque <p-sortIcon field="estoque" /></th>
+        <th>Status</th>
+        <th style="width: 8rem">Ações</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-p>
+      <tr>
+        <td>
+          <div class="nome">{{ p.nome }}</div>
+          @if (p.descricao) {
+            <small class="desc">{{ p.descricao }}</small>
+          }
+        </td>
+        <td>{{ p.categoria?.nome }}</td>
+        <td>{{ p.preco | currency: 'BRL' }}</td>
+        <td>{{ p.estoque }}</td>
+        <td>
+          <p-tag [value]="p.ativo === false ? 'Inativo' : 'Ativo'" [severity]="p.ativo === false ? 'danger' : 'success'" />
+        </td>
+        <td>
+          <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" (onClick)="editarProduto(p)" />
+          <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="excluirProduto(p)" />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="6" class="vazio">Nenhum produto cadastrado.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>
+
+<!-- Modal de produto -->
+<p-dialog
+  [(visible)]="mostrarDialogProduto"
+  [header]="produto.id ? 'Editar produto' : 'Novo produto'"
+  [modal]="true"
+  [style]="{ width: '34rem' }"
+  [draggable]="false"
+>
+  <form #fp="ngForm" (ngSubmit)="salvarProduto(fp)" id="formProduto">
+    <div class="campo">
+      <label for="nome">Nome *</label>
+      <input pInputText id="nome" name="nome" [(ngModel)]="produto.nome" #nome="ngModel"
+             required minlength="2" maxlength="150" class="w-full" autofocus />
+      @if (nome.invalid && nome.touched) {
+        <small class="erro">Informe um nome entre 2 e 150 caracteres.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="descricao">Descrição</label>
+      <textarea pTextarea id="descricao" name="descricao" [(ngModel)]="produto.descricao"
+                maxlength="500" rows="3" class="w-full"></textarea>
+      <small class="contador">{{ produto.descricao?.length || 0 }}/500</small>
+    </div>
+
+    <div class="linha">
+      <div class="campo">
+        <label for="preco">Preço *</label>
+        <p-inputnumber inputId="preco" name="preco" [(ngModel)]="produto.preco" #preco="ngModel"
+                       mode="currency" currency="BRL" locale="pt-BR" [min]="0.01" required styleClass="w-full" />
+        @if (preco.invalid && preco.touched) {
+          <small class="erro">Preço deve ser maior que zero.</small>
+        }
+      </div>
+      <div class="campo">
+        <label for="estoque">Estoque *</label>
+        <p-inputnumber inputId="estoque" name="estoque" [(ngModel)]="produto.estoque" #estoque="ngModel"
+                       [min]="0" [showButtons]="true" required styleClass="w-full" />
+        @if (estoque.invalid && estoque.touched) {
+          <small class="erro">Estoque mínimo é 0.</small>
+        }
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="categoria">Categoria *</label>
+      <div class="categoria-linha">
+        <p-select inputId="categoria" name="categoria" [(ngModel)]="produto.categoriaId" #cat="ngModel"
+                  [options]="categorias()" optionLabel="nome" optionValue="id"
+                  placeholder="Selecione uma categoria" [filter]="true" filterBy="nome"
+                  required appendTo="body" styleClass="w-full" />
+        <p-button icon="pi pi-plus" severity="secondary" [outlined]="true" (onClick)="novaCategoria()" type="button" />
+      </div>
+      @if (cat.invalid && cat.touched) {
+        <small class="erro">Selecione uma categoria.</small>
+      }
+    </div>
+
+    <div class="campo ativo">
+      <label for="ativo">Ativo</label>
+      <p-toggleswitch inputId="ativo" name="ativo" [(ngModel)]="produto.ativo" />
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="mostrarDialogProduto = false" />
+    <p-button label="Salvar" icon="pi pi-check" (onClick)="salvarProduto(fp)" />
+  </ng-template>
+</p-dialog>
+
+<!-- Modal rápido de categoria -->
+<p-dialog [(visible)]="mostrarDialogCategoria" header="Nova categoria" [modal]="true" [style]="{ width: '26rem' }" [draggable]="false">
+  <form #fc="ngForm" (ngSubmit)="salvarCategoria(fc)" id="formCategoria">
+    <div class="campo">
+      <label for="catNome">Nome *</label>
+      <input pInputText id="catNome" name="catNome" [(ngModel)]="categoria.nome" #catNome="ngModel" required minlength="2" maxlength="100" class="w-full" />
+      @if (catNome.invalid && catNome.touched) {
+        <small class="erro">O nome deve ter entre 2 e 100 caracteres.</small>
+      }
+    </div>
+    <div class="campo">
+      <label for="catDesc">Descrição</label>
+      <input pInputText id="catDesc" name="catDesc" [(ngModel)]="categoria.descricao" maxlength="255" class="w-full" />
+    </div>
+  </form>
+  <ng-template #footer>
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="mostrarDialogCategoria = false" />
+    <p-button label="Salvar" icon="pi pi-check" (onClick)="salvarCategoria(fc)" />
+  </ng-template>
+</p-dialog>
+

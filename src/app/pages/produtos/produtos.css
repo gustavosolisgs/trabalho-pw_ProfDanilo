@@ -1,0 +1,9 @@
+.titulo { margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: .5rem; }
+.acoes { display: flex; gap: .5rem; }
+.nome { font-weight: 600; }
+.desc { color: #6b7280; }
+.vazio { text-align: center; padding: 2rem; color: #6b7280; }
+.contador { color: #9ca3af; align-self: flex-end; }
+.categoria-linha { display: flex; gap: .5rem; }
+.categoria-linha ::ng-deep p-select { flex: 1; }
+.ativo { flex-direction: row; align-items: center; gap: 1rem; }

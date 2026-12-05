@@ -1,0 +1,12 @@
+<p-toast position="top-right" />
+<p-confirmdialog />
+
+<p-menubar [model]="menu" breakpoint="560px">
+  <ng-template #start>
+    <span class="logo"><i class="pi pi-shop"></i> Vendas Web2IF</span>
+  </ng-template>
+</p-menubar>
+
+<main class="conteudo">
+  <router-outlet />
+</main>
