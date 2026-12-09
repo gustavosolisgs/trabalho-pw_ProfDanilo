@@ -1,5 +1,7 @@
 # vendas-web2if-frontend
 
+Disciplina: Programação para Web 2 - Prof. Danilo Souza Almeida.
+
 Frontend da atividade avaliativa de Programação Web 2 (Angular + PrimeNG), consumindo a API do `vendas-web2if-backend`.
 
 ## Tecnologias
